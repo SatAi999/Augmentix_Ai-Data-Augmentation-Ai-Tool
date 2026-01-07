@@ -1,0 +1,78 @@
+# AUGMENTIX-AI Configuration
+
+# General Settings
+random_state: 42
+verbose: true
+
+# Profiling Configuration
+profiling:
+  id_threshold: 0.95
+  categorical_threshold: 20
+  significance_level: 0.05
+
+# Augmentation Configuration
+augmentation:
+  default_intensity: 0.05  # Reduced for better distribution preservation
+  default_strategy: "light"  # Start conservative
+  preserve_correlations: true
+  enforce_constraints: true
+  
+  # Numeric augmentation
+  numeric:
+    methods:
+      - gaussian_noise
+      - kde
+      - bootstrap
+      - interpolation
+    default_method: "gaussian_noise"
+  
+  # Categorical augmentation
+  categorical:
+    methods:
+      - probabilistic
+      - balanced
+      - conditional
+    default_method: "probabilistic"
+  
+  # Imbalance handling
+  imbalance:
+    min_ratio: 0.3
+    target_ratio: 0.8
+    default_strategy: "smote"
+
+# Constraint Configuration
+constraints:
+  auto_generate: true
+  enforce_range: true
+  enforce_ratio: true
+  significance_level: 0.05
+
+# Validation Configuration
+validation:
+  distribution_tests: true
+  drift_detection: true
+  performance_validation: true
+  
+  drift_threshold: 0.15  # More lenient for small datasets
+  psi_threshold: 0.25  # Adjusted PSI threshold
+  min_performance_improvement: 0.0
+
+# LLaMA Intelligence Configuration
+llama:
+  enabled: false  # Set to true when LLaMA is available
+  provider: "ollama"  # Options: "ollama", "huggingface", "openai"
+  model: "llama2:7b"
+  temperature: 0.7
+  max_tokens: 2048
+
+# Explainability Configuration
+explainability:
+  log_all_operations: true
+  generate_explanations: true
+  export_logs: true
+
+# UI Configuration
+ui:
+  theme: "light"
+  show_advanced_options: false
+  max_preview_rows: 100

@@ -1,0 +1,105 @@
+# AUGMENTIX-AI Schema Configuration
+# Defines column types, constraints, and semantic information
+
+schema_version: "1.0"
+
+columns:
+  customer_id:
+    type: "identifier"
+    augment: false
+    description: "Unique customer identifier"
+  
+  age:
+    type: "numeric_continuous"
+    augment: true
+    distribution: "normal"
+    constraints:
+      min: 18
+      max: 100
+    semantic_role: "demographic"
+  
+  income:
+    type: "numeric_continuous"
+    augment: true
+    distribution: "lognormal"
+    constraints:
+      min: 0
+      max: 500000
+    semantic_role: "financial"
+  
+  credit_score:
+    type: "numeric_continuous"
+    augment: true
+    distribution: "normal"
+    constraints:
+      min: 300
+      max: 850
+    semantic_role: "financial"
+    correlates_with: ["income", "employment_years"]
+  
+  loan_amount:
+    type: "numeric_continuous"
+    augment: true
+    distribution: "normal"
+    constraints:
+      min: 0
+      max_ratio: 0.5  # ratio to income
+    semantic_role: "financial"
+    correlates_with: ["income", "credit_score"]
+  
+  employment_years:
+    type: "numeric_discrete"
+    augment: true
+    distribution: "poisson"
+    constraints:
+      min: 0
+      max: 50
+    semantic_role: "demographic"
+  
+  num_accounts:
+    type: "numeric_discrete"
+    augment: true
+    distribution: "poisson"
+    constraints:
+      min: 1
+      max: 10
+    semantic_role: "financial"
+  
+  default:
+    type: "categorical_binary"
+    augment: true
+    target: true
+    values: [0, 1]
+    semantic_role: "target"
+  
+  region:
+    type: "categorical_nominal"
+    augment: true
+    values: ["North", "South", "East", "West"]
+    semantic_role: "demographic"
+  
+  education:
+    type: "categorical_ordinal"
+    augment: true
+    values: ["Associate", "Bachelor", "Master", "PhD"]
+    order: ["Associate", "Bachelor", "Master", "PhD"]
+    semantic_role: "demographic"
+
+relationships:
+  - type: "correlation"
+    columns: ["income", "credit_score"]
+    strength: "strong"
+  
+  - type: "correlation"
+    columns: ["loan_amount", "income"]
+    strength: "strong"
+  
+  - type: "conditional"
+    rule: "loan_amount <= income * 0.5"
+    columns: ["loan_amount", "income"]
+
+augmentation_preferences:
+  preserve_correlations: true
+  enforce_constraints: true
+  balance_target: true
+  protect_columns: ["customer_id"]
